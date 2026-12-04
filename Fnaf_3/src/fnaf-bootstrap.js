@@ -13,19 +13,28 @@
   const percent = document.getElementById('percentage');
   const bar = document.getElementById('bar');
   const stage = document.getElementById('stage');
+  const colors = ['#ff3b30', '#ffcc00', '#0a84ff', '#bf5af2', '#ff9500', '#30d158'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
   const nativeFetch = window.fetch.bind(window);
   const entries = new Map();
   const objectURLs = new Map();
   const pendingURLs = new Map();
   let zip;
 
+  if (bar) { bar.style.borderColor = color; bar.style.backgroundColor = color; }
+  if (percent) percent.style.color = color;
+
   const setProgress = (text, value) => {
-    const progress = Math.max(0, Math.min(100, Math.floor(value || 0)));
+    const progress = Math.max(0, Math.min(100, Math.round(value || 0)));
     if (percent) percent.textContent = progress + '%';
     if (bar) bar.style.width = progress + '%';
     if (stage) stage.textContent = text;
     document.title = progress + '% ' + title;
   };
+
+  const formatBytes = bytes => bytes >= 1048576
+    ? (bytes / 1048576).toFixed(1) + ' MB'
+    : Math.max(1, Math.round(bytes / 1024)) + ' KB';
 
   const fail = error => {
     console.error('[GameHub FNAF loader]', error);
@@ -52,10 +61,23 @@
     for (const part of parts) {
       const response = await nativeFetch(part);
       if (!response.ok) throw new Error('Missing part: ' + part + ' (HTTP ' + response.status + ')');
-      const data = await response.arrayBuffer();
-      buffers.push(data);
-      loadedSize += data.byteLength;
-      setProgress('LOCATING ARCHIVE...', totalSize ? (loadedSize / totalSize) * 50 : 0);
+      if (response.body && typeof response.body.getReader === 'function') {
+        const reader = response.body.getReader();
+        while (true) {
+          const result = await reader.read();
+          if (result.done) break;
+          buffers.push(result.value);
+          loadedSize += result.value.byteLength;
+          setProgress('DOWNLOADING · ' + formatBytes(loadedSize),
+            totalSize ? (loadedSize / totalSize) * 100 : 0);
+        }
+      } else {
+        const data = await response.arrayBuffer();
+        buffers.push(data);
+        loadedSize += data.byteLength;
+        setProgress('DOWNLOADING · ' + formatBytes(loadedSize),
+          totalSize ? (loadedSize / totalSize) * 100 : 0);
+      }
     }
     return URL.createObjectURL(new Blob(buffers, {type: 'application/zip'}));
   };
@@ -203,7 +225,7 @@
     const response = await nativeFetch(mergedArchiveURL);
     if (!response.ok) throw new Error('Merged resources archive returned HTTP ' + response.status);
     const data = await response.arrayBuffer();
-    setProgress('PREPARING GAME DATA...', 90);
+    setProgress('EXTRACTING RESOURCES...', 100);
     zip = await JSZip.loadAsync(data);
     for (const [name, entry] of Object.entries(zip.files)) {
       if (entry.dir) continue;
