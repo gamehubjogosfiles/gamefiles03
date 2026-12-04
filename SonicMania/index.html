@@ -81,7 +81,7 @@
       <div class="progress-track" role="progressbar" aria-label="Sonic Mania game data download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-bar"></div></div>
       <div class="loading-meta"><span id="loading-size">0.0 / 198.7 MB</span><span id="loading-phase">14 local data chunks</span></div>
       <p id="loading-error"></p>
-      <p class="credits">Browser port build credited to Crunch Arcade; source package: UGBONTOP/Sonic-Mania-InYourBrowser.</p>
+      <p class="credits">Sonic Mania Plus Web Port source: burnedpopcorn/SonicManiaPlusWebPort.</p>
     </section>
   </div>
 
@@ -181,7 +181,7 @@
       printErr: function (text) { console.error(text); },
       canvas: canvasElement,
       locateFile: function (path) {
-        if (path && path.toLowerCase().endsWith('.wasm')) return new URL('RSDKv5U.wasm', document.baseURI).href;
+        if (path && path.toLowerCase().endsWith('.wasm')) return new URL('RSDKv5.wasm', document.baseURI).href;
         return new URL(path, document.baseURI).href;
       },
       gamehubProgress: showProgress,
@@ -210,13 +210,7 @@
     });
     canvasElement.addEventListener('pointerdown', focusGameCanvas);
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=sonic-local-v7').catch(function (error) {
-        console.warn('Sonic Mania cache update skipped:', error);
-      });
-    }
   </script>
-  <script src="Data.js?v=sonic-local-v7"></script>
-  <script src="RSDKv5U.js?v=sonic-local-v7"></script>
+  <script src="local-data-loader.js"></script>
 </body>
 </html>

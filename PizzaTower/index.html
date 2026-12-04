@@ -511,6 +511,9 @@
             if (text === "Entering main loop.") {
               // It seems that this text ensures game is loaded.
               ensureAspectRatio();
+			  // Keep the R11 logical buffer at 1920x1080; CSS scales it to the viewport.
+			  canvasElement.width = 1920;
+			  canvasElement.height = 1080;
 			  // below are custom
 			  // stops loading text on game run
 			  loadprogress += 1;
@@ -660,11 +663,11 @@
 		// Verify Files
       function manifestFilesMD5()
       {
-        return [ "a4df386467f91f5b628f3ac458d43e97",
-"4a85bcaf4323f7aa89e0871717db729a",
-"e3754f2da9fedc07e5c8dbde2a64e27f",
+        return [ "a5276971844487765d6997bd153082a2",
+"4844c108ed5cb15f6ea64ce849659d85",
+"b347cc99e3e72ed83507297e83c8a79e",
 "5d0a0227c50a283fe2af3066b3b0a104",
-"b135a6cf366f3fee97f0c7a18b36ac65" ];
+"75f7f4d243abfe594327f423f2ebfdca" ];
       }
 
       function onFirstFrameRendered()
@@ -870,10 +873,16 @@
 	<!-- Reassemble large self-hosted assets from local chunks before the runner requests them. -->
 	<script>
 	(function () {
-	  const assetParts = {
-	    "game.unx": ['game.unx.part01', 'game.unx.part02', 'game.unx.part03', 'game.unx.part04', 'game.unx.part05', 'game.unx.part06', 'game.unx.part07', 'game.unx.part08'],
-	    "runner.data": ['runner.data.part01', 'runner.data.part02', 'runner.data.part03', 'runner.data.part04', 'runner.data.part05', 'runner.data.part06', 'runner.data.part07', 'runner.data.part08', 'runner.data.part09', 'runner.data.part10', 'runner.data.part11', 'runner.data.part12', 'runner.data.part13', 'runner.data.part14', 'runner.data.part15', 'runner.data.part16', 'runner.data.part17']
+	  const assetSpecs = {
+	    "game.unx": { parts: 22, bytes: 265663383 },
+	    "runner.data": { parts: 2, bytes: 17299299 }
 	  };
+	  const assetParts = {};
+	  Object.keys(assetSpecs).forEach(function (name) {
+	    assetParts[name] = Array.from({ length: assetSpecs[name].parts }, function (_, index) {
+	      return name + '.part' + String(index + 1).padStart(2, '0');
+	    });
+	  });
 	  const originalOpen = XMLHttpRequest.prototype.open;
 	  const originalSend = XMLHttpRequest.prototype.send;
 	  const assetPattern = /(?:^|\/)(game\.unx|runner\.data)(?:[?#]|$)/;
@@ -881,10 +890,14 @@
 	  Object.keys(assetParts).forEach(function (name) {
 	    mergedAssets[name] = Promise.all(assetParts[name].map(function (part) {
 	      return fetch(part, { cache: 'no-store' }).then(function (response) {
-	        if (!response.ok) throw new Error('Unable to load ' + part);
+	        if (!response.ok) throw new Error('Unable to load ' + part + ' (HTTP ' + response.status + ')');
 	        return response.arrayBuffer();
 	      });
 	    })).then(function (buffers) {
+	      const totalBytes = buffers.reduce(function (total, buffer) { return total + buffer.byteLength; }, 0);
+	      if (totalBytes !== assetSpecs[name].bytes) {
+	        throw new Error(name + ' chunks have ' + totalBytes + ' bytes; expected ' + assetSpecs[name].bytes);
+	      }
 	      return URL.createObjectURL(new Blob(buffers, { type: 'application/octet-stream' }));
 	    });
 	  });
@@ -914,7 +927,7 @@
     <script>
       // Force fresh self-hosted runtime binaries during validation.
       Module.locateFile = function (path, prefix) {
-        return (prefix || "") + path + "?pizza-runtime-20261002c";
+        return (prefix || "") + path + "?pizza-r11-gamehub-20261203";
       };
     </script>
     <script>
@@ -943,6 +956,6 @@
         });
       })();
     </script>
-    <script async type="text/javascript" src="runner.js?pizza-runtime-20261002c"></script>
+    <script async type="text/javascript" src="runner.js?pizza-r11-gamehub-20261203"></script>
   </body>
 </html>

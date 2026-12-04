@@ -77,6 +77,17 @@
             user-select: none;
         }
 
+        #MMFCanvas {
+            position: static;
+            flex: 0 0 auto;
+            width: 1024px;
+            height: 768px;
+            max-width: none;
+            max-height: none;
+            transform: scale(1);
+            transform-origin: center center;
+        }
+
         #title {
             position: absolute;
             top: 10vh;
@@ -142,6 +153,24 @@
 
 <body>
     <canvas id="MMFCanvas" width="1024" height="768"> Your browser does not support Canvas, Please try again.</canvas>
+    <script>
+        (() => {
+            const canvas = document.getElementById('MMFCanvas');
+            const fitCanvas = () => {
+                const width = canvas.width || 1024;
+                const height = canvas.height || 768;
+                const viewportWidth = window.visualViewport?.width || document.documentElement.clientWidth;
+                const viewportHeight = window.visualViewport?.height || document.documentElement.clientHeight;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                canvas.style.transform = `scale(${Math.min(viewportWidth / width, viewportHeight / height)})`;
+            };
+            fitCanvas();
+            new MutationObserver(fitCanvas).observe(canvas, {attributes: true, attributeFilter: ['width', 'height']});
+            window.addEventListener('resize', fitCanvas);
+            window.visualViewport?.addEventListener('resize', fitCanvas);
+        })();
+    </script>
     <div class="selection" id="selection">
         <img id="title" src="resources/title.png">
         <img id="animatronic" src="resources/animatronic.png">
@@ -156,7 +185,7 @@
     </div>
     <div class="glitch"></div>
     <img src="resources/vignette.png" class="vignette">
-    <script>window.__GAMEHUB_FNAF__ = {cch: 'FNAF2HTML5.cch', parts: 20};</script>
+    <script>window.__GAMEHUB_FNAF__ = {runtimeCanvas: 'resources/FiveNights2NOHACKS.cch', parts: 20};</script>
     <script src="src/jszip.min.js"></script>
     <script src="src/fnaf-bootstrap.js"></script>
 <script id="gamehub-touch-behavior">

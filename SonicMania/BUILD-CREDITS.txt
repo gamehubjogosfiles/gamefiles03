@@ -1,9 +1,9 @@
-Sonic Mania browser build and runtime package
+Sonic Mania Plus browser build and runtime package
 
-Source repository: https://github.com/UGBONTOP/Sonic-Mania-InYourBrowser
-Pinned source revision: 4f0a7e1fa05f5c0be3f4fc392a9b7379f840d965
-The upstream page credits the browser-port build to Crunch Arcade.
+Source repository: https://github.com/burnedpopcorn/SonicManiaPlusWebPort
+Pinned source revision: 41d969c0d6087630a021d396e5c6ff4924610d1c
+The upstream README credits the WebAssembly port to VinMannie and documents that the main menu can crash when a key is pressed; Escape opens the debug menu and stage select.
 
-GameHub integration changes: runtime/data files are hosted locally in this gamefiles repository; Data.data.part0–13 are downloaded and assembled locally by Data.js with byte-level progress; the existing GameHub card and favicon are retained; saves use the browser's IndexedDB filesystem.
+GameHub integration: RSDKv5.js and RSDKv5.wasm are stored locally. The existing Data.data.part0–13 package is fetched from Gamefiles03 and assembled locally by local-data-loader.js, with byte-based progress reporting. The runtime's remote package fallback was changed from the upstream Catbox URL to the local package name Data.rsdk; the loader injects the assembled ArrayBuffer through Module.getPreloadedPackage, so the package is not fetched from a third-party host. The GameHub loading HUD is retained and saves use the browser's IndexedDB filesystem. Existing card.png and favicon.png are retained.
 
-The upstream GitHub repository had no declared license when checked on 2026-11-05. The GameHub user explicitly authorized this integration and publication.
+The upstream GitHub repository had no declared license when checked on 2026-12-03. The GameHub user explicitly authorized integration and publication of this build.
